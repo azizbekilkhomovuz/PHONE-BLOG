@@ -1,0 +1,644 @@
+<!doctype html>
+<html lang="en">
+<head>
+  <meta charset="utf-8" />
+  <meta name="viewport" content="width=device-width,initial-scale=1" />
+  <title>Phone_Blog</title>
+  <meta name="description" content="Phone_Blog — Apple, Samsung, Xiaomi, Huawei, Infinix, Vivo, Red Magic" />
+  <style>
+    /* =========================
+       RESET & BASE
+       ========================= */
+    :root{
+      --bg:#07070a;
+      --surface: rgba(255,255,255,0.03);
+      --muted: rgba(255,255,255,0.78);
+      --muted-2: rgba(255,255,255,0.62);
+      --accent:#0ea5ff;
+      --accent-2:#ff3b3b;
+      --glass: rgba(255,255,255,0.04);
+      --max:1100px;
+      --nav-h:64px;
+      --radius:12px;
+      color-scheme: dark;
+      font-family: Inter, ui-sans-serif, system-ui, -apple-system, "Segoe UI", Roboto, "Helvetica Neue", Arial;
+    }
+    *{box-sizing:border-box;margin:0;padding:0}
+    html,body{height:100%}
+    body{
+      background:var(--bg);
+      color: #eef2f6;
+      -webkit-font-smoothing:antialiased;
+      -moz-osx-font-smoothing:grayscale;
+      line-height:1.45;
+      overflow-x:hidden;
+    }
+    a{color:inherit;text-decoration:none}
+    img{max-width:100%;display:block}
+
+    /* =========================
+       BACKGROUND VIDEO (desktop) + poster fallback
+       ========================= */
+    .bg-media{position:fixed;inset:0;z-index:-2;overflow:hidden}
+    .bg-media video{
+      width:100%;
+      height:100%;
+      object-fit:cover;
+      filter:contrast(1.04) saturate(1.05) brightness(.55);
+      display:block;
+    }
+    .bg-poster{
+      position:fixed;inset:0;background-position:center center;background-size:cover;background-repeat:no-repeat;z-index:-3;
+      filter:brightness(.55);
+    }
+    .bg-overlay{position:fixed;inset:0;background:linear-gradient(180deg, rgba(0,0,0,0.12), rgba(0,0,0,0.6));z-index:-1}
+
+    /* =========================
+       LAYOUT
+       ========================= */
+    .site{min-height:100vh;display:flex;flex-direction:column}
+    header{
+      height:var(--nav-h);display:flex;align-items:center;justify-content:space-between;padding:0 1rem;
+      position:sticky;top:0;z-index:60;background:linear-gradient(180deg, rgba(0,0,0,0.18), rgba(0,0,0,0.06));
+      backdrop-filter:blur(6px);border-bottom:1px solid rgba(255,255,255,0.02);
+    }
+    .brand{display:flex;align-items:center;gap:.6rem}
+    .logo{font-weight:800;font-size:1.05rem;background:linear-gradient(90deg,#fff,#d6d6d6);-webkit-background-clip:text;background-clip:text;color:transparent}
+    nav{display:flex;align-items:center;gap:.6rem}
+    nav a{padding:.45rem .7rem;border-radius:8px;color:var(--muted-2);font-weight:600}
+    nav a:hover{background:var(--surface)}
+    select.lang{padding:.3rem .5rem;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:var(--muted-2);font-weight:600}
+    .controls{display:flex;gap:.6rem;align-items:center}
+
+    /* dark mode toggle */
+    .toggle{
+      display:inline-flex;align-items:center;gap:.4rem;padding:.25rem .5rem;border-radius:999px;border:1px solid rgba(255,255,255,0.06);background:transparent;cursor:pointer;color:var(--muted-2);
+    }
+    /* oldin */
+body.dark-mode {
+  background: #000;
+  color: #fff;
+}
+
+/* endi */
+body {
+  background: #000;
+  color: #fff;
+}
+
+
+    /* =========================
+       HERO
+       ========================= */
+    .hero{padding:5.2rem 1.25rem 1.25rem;text-align:center}
+    .hero .inner{max-width:var(--max);margin:0 auto}
+    .eyebrow{color:var(--muted-2);font-weight:700;margin-bottom:.35rem}
+    h1{font-size:2rem;margin-bottom:.35rem}
+    p.lead{color:var(--muted-2);max-width:860px;margin:0 auto 1rem}
+    .cta{display:inline-block;padding:.6rem 1rem;border-radius:10px;background:var(--accent);color:#061024;font-weight:700}
+
+    /* =========================
+       CARDS GRID (Phones)
+       ========================= */
+    .grid-wrap{max-width:var(--max);margin:0 auto;padding:1.5rem 1rem 3.5rem}
+    .cards{display:grid;grid-template-columns:repeat(3,1fr);gap:1rem}
+    .card{
+      background:linear-gradient(180deg, rgba(255,255,255,0.02), rgba(255,255,255,0.01));
+      border:1px solid rgba(255,255,255,0.03);
+      border-radius:var(--radius);overflow:hidden;padding:0;display:flex;flex-direction:column;transition:transform .18s ease,box-shadow .18s ease;
+    }
+    .card:hover{transform:translateY(-6px);box-shadow:0 12px 30px rgba(0,0,0,0.6)}
+    .card .thumb{height:200px;overflow:hidden}
+    .card .thumb img{width:100%;height:100%;object-fit:cover;display:block}
+    .card .body{padding:1rem;display:flex;flex-direction:column;gap:.5rem}
+    .card h3{font-size:1.05rem}
+    .card p{color:var(--muted-2);font-size:.95rem;flex:1}
+    .card .row{display:flex;gap:.5rem;align-items:center;margin-top:.6rem}
+    .btn{padding:.5rem .75rem;border-radius:10px;border:0;cursor:pointer;font-weight:700}
+    .btn-outline{background:transparent;border:1px solid rgba(255,255,255,0.06);color:var(--muted-2)}
+    .btn-primary{background:var(--accent-2);color:white}
+
+    /* =========================
+       MODAL
+       ========================= */
+    .modal-backdrop{position:fixed;inset:0;display:none;align-items:center;justify-content:center;background:rgba(0,0,0,0.7);z-index:100;padding:1rem}
+    .modal{background:linear-gradient(180deg,#0b0c0f,#060607);width:100%;max-width:920px;border-radius:12px;overflow:auto;max-height:92vh;border:1px solid rgba(255,255,255,0.04)}
+    .modal header{display:flex;align-items:center;justify-content:space-between;padding:1rem;border-bottom:1px solid rgba(255,255,255,0.03)}
+    .modal-body{display:grid;grid-template-columns:1fr 1fr;gap:1rem;padding:1rem}
+    .m-thumb{height:100%;border-radius:8px;overflow:hidden}
+    .m-thumb img{width:100%;height:100%;object-fit:cover;border-radius:8px}
+    .m-content h4{margin-bottom:.4rem}
+    .m-content p{color:var(--muted-2);margin-bottom:.6rem}
+    .close-btn{background:transparent;border:0;color:var(--muted-2);font-size:1.05rem;padding:.35rem;cursor:pointer}
+
+    /* =========================
+       Q&A & FOOTER
+       ========================= */
+    .qa{max-width:900px;margin:0 auto;padding:1.25rem 1rem 2.5rem}
+    .qa h2{margin-bottom:.35rem}
+    .qa .hint{color:var(--muted-2);margin-bottom:.6rem}
+    .qa form{display:grid;grid-template-columns:1fr 240px;gap:.6rem}
+    .qa input,.qa textarea{padding:.6rem;border-radius:8px;border:1px solid rgba(255,255,255,0.06);background:transparent;color:#eef2f6}
+    .qa textarea{grid-column:1 / -1;min-height:110px;resize:vertical}
+    footer{padding:1rem;border-top:1px solid rgba(255,255,255,0.02);color:var(--muted-2)}
+    .footer-inner{max-width:var(--max);margin:0 auto;display:flex;justify-content:space-between;align-items:center;gap:1rem;flex-wrap:wrap}
+
+    /* =========================
+       RESPONSIVE: TABLET & MOBILE
+       ========================= */
+    @media (max-width:1000px){
+      .cards{grid-template-columns:repeat(2,1fr)}
+      h1{font-size:1.8rem}
+    }
+    @media (max-width:700px){
+      header{flex-direction:column;align-items:stretch;height:auto;padding:.6rem}
+      nav{justify-content:center;flex-wrap:wrap;gap:.4rem}
+      .controls{justify-content:center}
+      .hero{padding:3.8rem 1rem 1rem}
+      h1{font-size:1.4rem}
+      .cards{grid-template-columns:1fr;padding:0}
+      .card .thumb{height:220px}
+      .modal-body{grid-template-columns:1fr}
+      .qa form{grid-template-columns:1fr}
+    }
+
+    @media (max-width:420px){
+      .card .thumb{height:200px}
+      .cta{padding:.5rem .8rem}
+      .logo{font-size:1rem}
+    }
+
+    /* =========================
+       DARK MODE (user-toggle)
+       ========================= */
+    :root.light{
+      --bg:#f6f8fb;
+      --surface:#ffffff;
+      --muted:#0b1720;
+      --muted-2:rgba(10,20,30,0.8);
+      --accent:#0ea5ff;
+      --accent-2:#ff3b3b;
+    }
+    /* when .light on body, text & borders adapt automatically */
+    body.light { background: var(--bg); color: #061024; }
+    body.light .card { background: linear-gradient(180deg, rgba(0,0,0,0.02), rgba(0,0,0,0.01)); border:1px solid rgba(0,0,0,0.06); }
+    body.light .modal { background: linear-gradient(180deg,#fff,#f7f9fc); color: #061024; }
+    body.light .bg-overlay{background:linear-gradient(180deg, rgba(255,255,255,0.2), rgba(255,255,255,0.6));}
+
+    /* small focus style */
+    button:focus, a:focus { outline:3px solid rgba(14,165,255,0.14); outline-offset:2px; border-radius:8px }
+  </style>
+</head>
+<body>
+  <!-- ========== BACKGROUND MEDIA ==========
+       NOTE: To change the video, replace the <source> URLs below.
+       For mobile optimization, we will fall back to poster image via CSS/HTML.
+       Recommended file names if you host locally:
+         media/bg-desktop.mp4
+         media/bg-mobile.mp4
+         media/bg-poster.jpg
+  -->
+  <div class="bg-media" aria-hidden="true">
+  <video autoplay muted loop id="bgVideo">
+  <source src="https://cdn.pixabay.com/video/2021/08/26/86403-593944755_tiny.mp4" type="video/mp4">
+
+</video>
+  </div>
+  <div class="bg-poster" style="background-image:url('https://images.pexels.com/photos/5082579/pexels-photo-5082579.jpeg');" aria-hidden="true"></div>
+  <div class="bg-overlay" aria-hidden="true"></div>
+
+  <div class="site">
+    <!-- HEADER -->
+    <header>
+      <div class="brand">
+        <div class="logo">Phone_Blog</div>
+        <div class="small" style="color:var(--muted-2);font-weight:600">Latest phones & reviews</div>
+      </div>
+
+      <nav aria-label="Main">
+        <a href="#phones" data-i18n="nav_phones">Phones</a>
+        <a href="#qa" data-i18n="nav_qna">Q&A</a>
+        <a href="#contact" data-i18n="nav_contact">Contact</a>
+
+        <select id="lang" class="lang" aria-label="Language" >
+          <option value="en" style="background-color: #000;">EN</option>
+          <option value="uz" style="background-color: #000;">UZ</option>
+          <option value="ru" style="background-color: #000;">RU</option>
+        </select>
+      </nav>
+
+      <div class="controls" role="toolbar" aria-label="Controls">
+        <button id="darkToggle" class="toggle" aria-pressed="false" title="Toggle dark mode">🌙 <span style="opacity:.85;margin-left:.25rem" id="dmLabel">Dark</span></button>
+      </div>
+    </header>
+
+    <!-- HERO -->
+    <section class="hero" id="home">
+      <div class="inner">
+        <div class="eyebrow" data-i18n="hero_tag">Phones, reviews & photos</div>
+        <h1 data-i18n="hero_title">The latest smartphones — specs, images and official links</h1>
+        <p class="lead" data-i18n="hero_sub">Apple, Samsung, Xiaomi, Huawei, Infinix, Vivo, Red Magic — open any card to view details and visit the official site.</p>
+        <a class="cta" href="#phones" data-i18n="hero_cta">Explore Phones</a>
+      </div>
+    </section>
+
+    <!-- PHONE CARDS -->
+    <section class="grid-wrap" id="phones" aria-label="Phones">
+      <div class="cards" id="cardsContainer">
+        <!-- JS will render cards here -->
+      </div>
+    </section>
+
+    <!-- Q&A -->
+    <section id="qa" class="qa" aria-label="Questions and Answers">
+      <h2 data-i18n="qa_title">Questions & Contact</h2>
+      <p class="hint" data-i18n="qa_hint">Write your question below and we'll show an easy way to send it via Telegram or Instagram.</p>
+      <form id="qaForm" aria-label="Q&A form">
+        <input id="qa_name" name="name" type="text" placeholder="Your name" required>
+        <input id="qa_channel" name="channel" type="text" placeholder="Your contact (Telegram / Instagram / Phone)" required>
+        <textarea id="qa_question" name="question" placeholder="Your question..." required></textarea>
+        <button class="btn btn-primary" type="submit" data-i18n="qa_send">Send Question</button>
+      </form>
+      <div id="qa_status" style="margin-top:.6rem;color:var(--muted-2)"></div>
+    </section>
+
+    <!-- FOOTER / CONTACT -->
+    <footer id="contact" aria-label="Contact">
+      <div class="footer-inner">
+        <div>
+          <div style="font-weight:800">Phone_Blog</div>
+          <div class="small" id="copyright"></div>
+        </div>
+        <div class="small" id="contactLinks" style="color:var(--muted-2)">
+          <!-- Edit these links if you want to add your own contact handles -->
+          📞 <a id="telFooter" href="tel:+998509978444">+998 50 997 84 44</a>
+          &nbsp; | &nbsp;  <a id="tgFooter" href="https://t.me/coder_016" target="_blank" rel="noopener">telegram:@coder_016</a>
+          &nbsp; | &nbsp;  <a id="igFooter" href="https://instagram.com/cyber.news_0" target="_blank" rel="noopener">Instagram:cyber.news_0</a>
+        </div>
+      </div>
+    </footer>
+  </div>
+
+  <!-- MODAL -->
+  <div id="modalBackdrop" class="modal-backdrop" role="dialog" aria-hidden="true">
+    <div class="modal" role="document" aria-modal="true">
+      <header>
+        <div>
+          <div id="modalTitle" style="font-weight:800"></div>
+          <div id="modalShort" class="small" style="color:var(--muted-2)"></div>
+        </div>
+        <div>
+          <a id="modalOfficial" class="btn btn-outline" href="#" target="_blank" rel="noopener">Official</a>
+          <button id="modalClose" class="close-btn" aria-label="Close">✖</button>
+        </div>
+      </header>
+      <div class="modal-body">
+        <div class="m-thumb"><img id="modalImage" src="" alt=""></div>
+        <div class="m-content">
+          <h4 id="modalHeading"></h4>
+          <p id="modalDesc"></p>
+          <p id="modalExtra" class="small" style="color:var(--muted-2)"></p>
+          <div style="margin-top:1rem"><a id="modalMore" class="btn btn-primary" href="#" target="_blank" rel="noopener">Visit Official</a></div>
+        </div>
+      </div>
+    </div>
+  </div>
+
+  <!-- ========== SCRIPTS ========== -->
+  <script>
+    /* =========================
+       TRANSLATIONS & DATA
+       ========================= */
+    const translations = {
+      en: {
+        nav_phones: "Phones",
+        nav_qna: "Q&A",
+        nav_contact: "Contact",
+        hero_tag: "Phones, reviews & photos",
+        hero_title: "The latest smartphones — specs, images and official links",
+        hero_sub: "Apple, Samsung, Xiaomi, Huawei, Infinix, Vivo, Red Magic — open any card to view details and visit the official site.",
+        hero_cta: "Explore Phones",
+        btn_open: "Open",
+        btn_official: "Official",
+        qa_title: "Questions & Contact",
+        qa_hint: "Write your question below and we'll show an easy way to send it via Telegram or Instagram.",
+        qa_send: "Send Question",
+        footer_copyright: "© {year} Phone_Blog. All rights reserved."
+      },
+      uz: {
+        nav_phones: "Telefonlar",
+        nav_qna: "Savol & Javob",
+        nav_contact: "Bog'lanish",
+        hero_tag: "Telefonlar, sharhlar va rasmlar",
+        hero_title: "So'nggi smartfonlar — texnik xususiyatlar, rasmlar va rasmiy havolalar",
+        hero_sub: "Apple, Samsung, Xiaomi, Huawei, Infinix, Vivo, Red Magic — batafsil ko'rish uchun oching va rasmiy saytga o'ting.",
+        hero_cta: "Telefonlarni ko'rish",
+        btn_open: "Ochish",
+        btn_official: "Rasmiy",
+        qa_title: "Savollar & Aloqa",
+        qa_hint: "Savolingizni yozing — biz Telegram yoki Instagram orqali yuborish uchun tayyor xabar ko'rsatamiz.",
+        qa_send: "Savol yuborish",
+        footer_copyright: "© {year} Phone_Blog. Barcha huquqlar himoyalangan."
+      },
+      ru: {
+        nav_phones: "Телефоны",
+        nav_qna: "Вопросы",
+        nav_contact: "Контакт",
+        hero_tag: "Телефоны, обзоры и фото",
+        hero_title: "Последние смартфоны — характеристики, фото и официальные ссылки",
+        hero_sub: "Apple, Samsung, Xiaomi, Huawei, Infinix, Vivo, Red Magic — откройте карточку, чтобы посмотреть детали и официальный сайт.",
+        hero_cta: "Посмотреть телефоны",
+        btn_open: "Открыть",
+        btn_official: "Официальный",
+        qa_title: "Вопросы и Контакт",
+        qa_hint: "Напишите вопрос — мы покажем, как отправить его через Telegram или Instagram.",
+        qa_send: "Отправить вопрос",
+        footer_copyright: "© {year} Phone_Blog. Все права защищены."
+      }
+    };
+
+    const phones = {
+      apple: {
+        id:'apple',
+        title:{en:"Apple iPhone (examples)", uz:"Apple iPhone (misollar)", ru:"Apple iPhone (примеры)"},
+        short:{en:"Premium build, iOS, great camera.", uz:"Premium dizayn, iOS, yaxshi kamera.", ru:"Премиум дизайн, iOS, отличная камера."},
+        desc:{en:"Apple's iPhone lineup offers premium hardware, iOS ecosystem and strong camera performance. Visit official site for the latest models.", uz:"Apple iPhone — premium konstruktsiya, iOS ekotizimi va kuchli kamera imkoniyatlari. Rasmiy saytda so'nggi modellarga qarang.", ru:"Линейка iPhone — премиум оборудование, экосистема iOS и отличная камера. На официальном сайте — последние модели."},
+        img:"https://cdn.pixabay.com/photo/2021/12/21/06/11/iphone-6884672_1280.jpg",
+        official:"https://www.apple.com"
+      },
+      samsung: {
+        id:'samsung',
+        title:{en:"Samsung Galaxy", uz:"Samsung Galaxy", ru:"Samsung Galaxy"},
+        short:{en:"Android flagship variety & strong displays.", uz:"Android flagmanlari va mukammal ekranlar.", ru:"Флагманы Android и отличные дисплеи."},
+        desc:{en:"Samsung offers an extensive Galaxy line with flagship S and Note features, great displays and cameras.", uz:"Samsung Galaxy — keng qamrovli model zanjiri, yaxshi ekran va kameralar.", ru:"Samsung предлагает линейку Galaxy с флагманскими S и Note моделями, хорошими дисплеями и камерами."},
+        img:"https://cdn.pixabay.com/photo/2019/12/27/01/45/samsung-4721539_1280.jpg",
+        official:"https://www.samsung.com"
+      },
+      xiaomi: {
+        id:'xiaomi',
+        title:{en:"Xiaomi", uz:"Xiaomi", ru:"Xiaomi"},
+        short:{en:"Value for money & feature-rich.", uz:"Qimmatga nisbatan qulay va ko'p funksiyali.", ru:"Соответствие цена/качество и множество функций."},
+        desc:{en:"Xiaomi provides strong value with feature-packed devices across price ranges.", uz:"Xiaomi — har xil narx toifalarida kuchli funksiyalar taklif qiladi.", ru:"Xiaomi предлагает устройства с большим количеством функций в разных ценовых сегментах."},
+        img:"https://cdn.pixabay.com/photo/2021/08/17/01/54/xiaomi-mi-10t-6551720_1280.jpg",
+        official:"https://www.mi.com"
+      },
+      huawei: {
+        id:'huawei',
+        title:{en:"Huawei", uz:"Huawei", ru:"Huawei"},
+        short:{en:"Strong hardware & cameras.", uz:"Kuchli apparat va kameralar.", ru:"Сильное железо и камеры."},
+        desc:{en:"Huawei is known for advanced camera systems and hardware innovation (availability varies by region).", uz:"Huawei kuchli kamera tizimlari va apparat innovatsiyalari bilan tanilgan (mintaqaga qarab mavjudlik farqlanishi mumkin).", ru:"Huawei известна продвинутыми камерами и аппаратными инновациями (доступность зависит от региона)."},
+        img:"data:image/jpeg;base64,/9j/4AAQSkZJRgABAQAAAQABAAD/2wCEAAkGBwgHBgkIBwgKCgkLDRYPDQwMDRsUFRAWIB0iIiAdHx8kKDQsJCYxJx8fLT0tMTU3Ojo6Iys/RD84QzQ5OjcBCgoKDQwNGg8PGjclHyU3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3Nzc3N//AABEIAJQAvwMBIgACEQEDEQH/xAAcAAABBQEBAQAAAAAAAAAAAAAAAQQFBgcCAwj/xABOEAABAwMAAwoHCgwFBQAAAAABAAIDBAURBhIhEyIxQVFhcXSRsQcUNDZzgdEVIzJScoKSobLBFhcmQlRVYpOVosLSRFOU4fAkMzVjg//EABoBAQEBAQEBAQAAAAAAAAAAAAABAgMEBQb/xAAeEQEBAAIDAQEBAQAAAAAAAAAAAQIRAxIxIQQyE//aAAwDAQACEQMRAD8A3FCEIBCEIBCEwvslRFa5jRuDZ3ANY8jOqScZ9SB8lWVNsUbiX1d1u805O/k8dkbrHlw0gDoQ6xU3A2uu5HPcpv7lz/0jfStUQsp/B+n/AE27fxKf+5RNHb6iXSGrop4bvHb4ow6Kr91Z/fHbNnw+c9GqrM4nSttQsrbo7Tfpt2/ic/8Acu/cCm/TLt/Ep/7lP9IvRqGUuVmkdiNPJFU2m83WGua7JEtS+WN2PzSHE5BWiUUrp6SGV4w57A4jkJC1LtmzT2yhV+oYa7SYU073mnhgLxFrENccgZIHDx9q6u9RYrPA6avbTQsZwl+AG8m37k2J5Cz6HT3QeWo3AVFI1+cb8OaD0EtA+tW+lprZVRiSGCJzfk9itqJJCZ+5lD+iRfRSe5lD+ixfRU7Lo+Qo82qhP+Fi7FG2dzqXSG4W9kkjqcMjlYx7i7ULtYEDPAN5wc6djSxIQhaQIQhAIQhAJndfJPnt708TO7eSfPClIphxrnOwZ4ccC6cyMPIEuRnZveELh/wj0rqNpe8DYNnCeLnXlegu5s/zR9FKGsztk/lXW44BcXxhgxv9uDnPNniKBC/dHMdgFpOSTsGOFVAGs/zP5V21jNm//lStpyNpezVJGHbcHOebmKUMIcWnhGwpB60jff2K0UHkUHox3Kv0cfvjSeVWGg8ig+QF243PNDNcWaU1Dhwij4Pnr558ImkU980kqnPkJpqaV0cEedgwcF3STnb0BfQbtmktUeSj/rXztp/ZJLFpTcqKoY5u6TGemkJ3skbjn78c2DzLU9Zqt1FVukIY4ZLdjSeIci1bwA6S1Brp7FO9z4WR7tBk51G6wDm9GXAgdKx0ObugLwS3kBWu+AiwTG6V9/a1womR+LwucPhuL2k8mcYx61bfiN9SISFc2gSoCi887h1WDvlU6VBUPnncOqwd8qT0WIJUgSrqyEIQgEIQgEzu3knzwniY3k4oXHkcO9S+LFNJ356V6wFrX77ZkEZ5MjCimVrddwzxpyysbxleTbulI3hjBHHIwOAG/c3LTtJPFy44uLtQFhmkIJAcHDJ5/wDdNI65rRwtxyEZXo2viDSMMOeZa7RNU/jcAxrGPaHAAFxaSDwnZs5+ZdBjddxbsbnZlR5uTTybOQLzfXzSNO4tOzaSdgCdoSJOSsip3saTvnHAAVgtbi+ghLuHVx2HCpFLRTMqoqy4v3MOdiGP89/Pji9ferraNluhB5+8rrxVjkmkOxxfpDVk8Pijh2SEJr4QmaJPtH5YCDch/wBoke+5/Yxtz0JxFt0hq+qv4PSlfP8A4QLxUX3SWvrZ5SYY5nQU7DwRsbswOnGT0rUm6zfE3a4/BILk3dzd9TWGPGmkR+vG3C3G2Ciba4m2YUotYazxcU2NXGsODC+RY456ypipqaN0k0rwxjG8LnHgC1/wMVl2s19uOiN2ikhwwVLIXnO5u1m5xzEOB2K5RI3JckoJ2lckrCglQdB541/VYO+VTJKhbefyxr+qwd8qT0WQJUgSrqyEIQgEIQgExvO2iIDdbfDYeAp8mV18l+eFMvKs9Zw0ROe/xqlhon52Fz3vaefIGz14TuOlpXAFtZbz/wDRyZ3GqhZI5kDi52tvpCMuPRngHR2qO1tYk7m1+fjkuXxc/wBWMr348e4sbaKmOzxihPRM5OYrZSHa51MR+zOVV2R5/wAHSnpYvTxfI2UgY740NRJHjsOFJ+vFf8liMlFS1TIhQwT6xI1mTO3mzhORjHrT+ruUcW9oRAQMY95OGnp41nlVX3W0ybt75NSjJLJAHO7QBlT9JcIq23NrYtZgLMlrxquYccBC9vFy45z1w5MLik7fLu918bqJd2kYMM1vjZ4eTA/5wq521rW0MAbt3ufWeFZ5TalLWgRE+/z8BBGGjZjbzg/UtBtAIt0IxjYezJXfgu5XLlmkRExp0oqGMPwqR3buhyvnjwhWyq0f0guNOY8U1XIXxPHA4Z1i3pB4vXxr6HozjSqYEEf9O7h9KU4v2j1rvsJjuVKyXIwdZuc/85eELrLqsV8fRzSQzMlgkdHIx2s17TgtI4CFs/gStlzuV7qtJbtLNM6WMQslmdl0gBGT0DVaB61b6fwS6Iw1O6tomucDnVc9zwPmk47cq6UNFTW+nENJGI2DiHGlyTR04rklcly5JWGikqHtu3TGv6rB3yqUJUTaz+WNf1WDvkSeizhKkCVdmAhCEAhCEAo+97Le884Ugo+9/wDj3/KCzn/NXH2Mpa3Wlcf2inccYXDWgOd8or2YF+Ty9r7E8e0bU7gAyMpsxOIisqkTb4quAxvaCCFT6WGS1V9RQPBdSvBIB4nBw4ObBbs6Sr5bHZwFAaTU4jrDK3YRIOx0bx3gL28G59jjn7o1kn8YvkcrdjZJC4dv+y0y3+Q0/owsrodstqk+NrZ+kVqlv8hg9GO5fY/J/Dw83qFYcaXSdV/rUySoUed0nVf61LErtXN4RNLKuUnG+GQvYleOf+qPo/vXZcpVKSuCUhcuC5QKSouzn8sLh1WDvkUgSo6ynOl9w6rB3yKz0q1BKkCVdmAhCEAhCEAmF68gf8od6fqPvZxb3/KCzn/NXH2MzHwj0lezF4NOXH5RXuxflbPtfYl+PZq9o14sXtGsKm7SdoUdpZjdDy68Q+sj7ypK1DGCVB6WVLfH4oidrpYxjoD3f0r28HmnDP1GW05hs5/9jx9a1W3+Q0/owsks0odFaQOKR/2lrdv8hg9GF9j8v8PFzeoI+dz+qn7alSVESHGlz+qn7alSV1rAJ6Fw4oJXBKiglcEoJXJUASmFk877h1WDvkT0pjY/O+4dWh75FZ6lWwJUgSrswEIQgEIQgFHX44tkp5wpFR1+jMttljacFxAB5FnKblWesnp6kFzhkfCPHzqQjcDxqssbU0da6mrozDIXkMefgSbdmDy8ym4mVEex0bh0hfmc8MsctV9XGyz4kmpzA3LgmMO6H80qSpKepkxucTyehZmO2txLQysp4S4kbAqtuEtxupuMwxA0v3LP5xxq63QMuHr5lJXeKp8XdDA5rqh292/Ai+UeM/sjb0DavOkpzBTRxSyumc1oBe/G3oA2Acy9/wCbgyuW68/LyST4r1ma6GqoYZNj2yPDmn80h5H3LYrf5DT+jasYo5ZRpM6Gd2XRzNxs2kYxn6h05ytnt/kFP6Nvcvpfnmpp5OX7UBN53P6qftqSKjJvO53VT9tSRXSpASuCuRI1z3MBOW8Ow/Vy+pBUAVyhIgCmNj87rh1aHvkT5MbF523Dq8PfIrPUq2BKkCVdWAhCEAhCEAmV28k+e3vT1Mrt5J89qCjzxsm1mSsa9uSMOGV6UTxRt1GRgx/FydnRnI+pcu+G7pSLzXGX2OsysSbLnE3b4vg8wZ7FzNdpHgtYwAHlPswFHpEmGM8i9q6e5zzlxzsx0DmXKELU+M1XbvTmn0kt1cwe9yvEUv3fd2LXbf5DT+jb3KhmmZVOZHIM78EcxCvlv8gp/Rt7lrjmtpnd6V6o87ndVP21IkqNqTjS93Vf61IlKsMaTZca4b3haeEcidryigLKiaXdNbdCN7g73ZwcP3BepQclCXCRQCY2LzuuPVoe+RPkxsXndcerQ98is9S+LYEqQJV1YCEIQCEIQCjdIZ/FbXLUFpc2IhzscmdqklxIxsjCx7Q5rhggjhCDO6aohrY92pJmTxO2h8ZyF6ap5D2KSm8GGh8075n2aEPeSTquIC5/Fbod+p2fvHe1Y6NbR+q7kPYjVdyHsUh+K3Q39Ts+m72o/Fbob+p2fTd7VOh2R+q7kPYjVd8U9ikPxW6G/qdn03e1H4rdDf1Oz6bvanQ7GVxqaCz7hLNWxEudjUJwS7iAHGrvbs+IU2sNV25NJB4jhV23eDrRS21kdXS2eETxnLHOJdg8u1WrC3JpLdqrV4bphg7CaY4zx74H71IFPLhaaO4SRy1MOZY86kjSWubzZC8fcCj+PU/6h3tWbj9WWPBInHuBRfGqf37vak/B+i+NU/v3e1OtXceKF7fg/RfGqf37vaj8H6L41R+/d7U603DcphYN9pXcnN2gQQtJHEd+fvHapf8AB+i5aj/UO9qc2210dsa8UUDY90drPdnLnnlJPCkxS09CEIW2QhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEAhCEH//Z",
+        official:"https://consumer.huawei.com"
+      },
+      infinix: {
+        id:'infinix',
+        title:{en:"Infinix", uz:"Infinix", ru:"Infinix"},
+        short:{en:"Budget-friendly with modern features.", uz:"Byudjetga mos, zamonaviy xususiyatlar.", ru:"Бюджетные устройства с современными функциями."},
+        desc:{en:"Infinix focuses on affordable smartphones offering modern specs for budget users.", uz:"Infinix arzon narxlarda zamonaviy xususiyatlar beradi.", ru:"Infinix ориентирован на доступные смартфоны с современными характеристиками."},
+        img:"data:image/jpeg;base64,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",
+        official:"https://www.infinixmobility.com"
+      },
+      vivo: {
+        id:'vivo',
+        title:{en:"Vivo", uz:"Vivo", ru:"Vivo"},
+        short:{en:"Innovative selfie & audio features.", uz:"Innovatsion selfie va audio xususiyatlar.", ru:"Инновации в селфи и аудио."},
+        desc:{en:"Vivo often experiments with camera and audio tech, delivering interesting midrange and flagships.", uz:"Vivo kamera va audio texnologiyalarini sinovdan o'tkazadi, qiziqarli modellarga ega.", ru:"Vivo экспериментирует с камерами и аудио, предлагая интересные модели."},
+        img:"data:image/jpeg;base64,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",
+        official:"https://www.vivo.com"
+      },
+      redmagic: {
+        id:'redmagic',
+        title:{en:"Red Magic", uz:"Red Magic", ru:"Red Magic"},
+        short:{en:"Gaming-focused phones with high refresh rates.", uz:"O'yinlarga mo'ljallangan yuqori yangilanish chastotasi.", ru:"Телефоны для игр с высокой частотой обновления."},
+        desc:{en:"Red Magic (Nubia) makes gaming phones with dedicated cooling and very high refresh-rate screens.", uz:"Red Magic (Nubia) o'yin telefonlari ishlab chiqaradi — sovutish va yuqori yangilanish chastotasi bilan.", ru:"Red Magic (Nubia) производит игровые телефоны с охлаждением и высокими частотами обновления экранов."},
+        img:"data:image/jpeg;base64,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",
+        official:"https://www.izone.com" /* example; replace with official redmagic site if desired */
+      }
+    };
+
+    /* =========================
+       UI: render & interactions
+       ========================= */
+    const cardsContainer = document.getElementById('cardsContainer');
+    const langSelect = document.getElementById('lang');
+    const i18nNodes = document.querySelectorAll('[data-i18n]');
+    const modalBackdrop = document.getElementById('modalBackdrop');
+    const modalTitle = document.getElementById('modalTitle');
+    const modalShort = document.getElementById('modalShort');
+    const modalImage = document.getElementById('modalImage');
+    const modalHeading = document.getElementById('modalHeading');
+    const modalDesc = document.getElementById('modalDesc');
+    const modalExtra = document.getElementById('modalExtra');
+    const modalOfficial = document.getElementById('modalOfficial');
+    const modalMore = document.getElementById('modalMore');
+    const modalClose = document.getElementById('modalClose');
+    const darkToggle = document.getElementById('darkToggle');
+    const dmLabel = document.getElementById('dmLabel');
+
+    function safeText(t){ return String(t || ''); }
+    function createCard(phone, lang){
+      const card = document.createElement('article');
+      card.className = 'card';
+      card.setAttribute('data-id', phone.id);
+
+      const thumb = document.createElement('div'); thumb.className='thumb';
+      const img = document.createElement('img'); img.src = phone.img; img.alt = safeText(phone.title[lang] || phone.title.en);
+      thumb.appendChild(img);
+
+      const body = document.createElement('div'); body.className = 'body';
+      const h3 = document.createElement('h3'); h3.textContent = safeText(phone.title[lang] || phone.title.en);
+      const p = document.createElement('p'); p.textContent = safeText(phone.short[lang] || phone.short.en);
+
+      const row = document.createElement('div'); row.className = 'row';
+      const btnOpen = document.createElement('button'); btnOpen.className='btn btn-outline'; btnOpen.type='button';
+      btnOpen.textContent = translations[lang].btn_open || 'Open';
+      btnOpen.addEventListener('click', ()=> openModal(phone.id));
+      const btnOfficial = document.createElement('a'); btnOfficial.className='btn btn-primary'; btnOfficial.href = phone.official; btnOfficial.target='_blank'; btnOfficial.rel='noopener';
+      btnOfficial.textContent = translations[lang].btn_official || 'Official';
+
+      row.appendChild(btnOpen); row.appendChild(btnOfficial);
+      body.appendChild(h3); body.appendChild(p); body.appendChild(row);
+      card.appendChild(thumb); card.appendChild(body);
+      return card;
+    }
+
+    function renderCards(lang){
+      cardsContainer.innerHTML = '';
+      Object.values(phones).forEach(ph=>{
+        cardsContainer.appendChild(createCard(ph, lang));
+      });
+    }
+
+    function translateStatic(lang){
+      i18nNodes.forEach(n=>{
+        const key = n.getAttribute('data-i18n');
+        if(key && translations[lang] && translations[lang][key]){
+          n.textContent = translations[lang][key].replace('{year}', new Date().getFullYear());
+        }
+      });
+      // footer year
+      const cr = translations[lang].footer_copyright || translations.en.footer_copyright;
+      document.getElementById('copyright').textContent = cr.replace('{year}', new Date().getFullYear());
+    }
+
+    function fillModal(id, lang){
+      const p = phones[id];
+      if(!p) return;
+      modalBackdrop.setAttribute('data-open-id', id);
+      modalTitle.textContent = p.title[lang] || p.title.en;
+      modalShort.textContent = p.short[lang] || p.short.en;
+      modalImage.src = p.img;
+      modalImage.alt = p.title[lang] || p.title.en;
+      modalHeading.textContent = p.title[lang] || p.title.en;
+      modalDesc.textContent = p.desc[lang] || p.desc.en;
+      modalExtra.textContent = translations[lang].btn_official ? 'Tap the buttons below to visit the official site.' : '';
+      modalOfficial.href = p.official;
+      modalMore.href = p.official;
+      modalOfficial.textContent = translations[lang].btn_official || 'Official';
+      modalMore.textContent = translations[lang].btn_official || 'Official';
+    }
+
+    function openModal(id){
+      const lang = langSelect.value || 'en';
+      fillModal(id, lang);
+      modalBackdrop.style.display = 'flex';
+      modalBackdrop.setAttribute('aria-hidden','false');
+      modalClose.focus();
+    }
+    function closeModal(){
+      modalBackdrop.style.display = 'none';
+      modalBackdrop.setAttribute('aria-hidden','true');
+      modalBackdrop.removeAttribute('data-open-id');
+    }
+    modalClose.addEventListener('click', closeModal);
+    modalBackdrop.addEventListener('click', (e)=> { if(e.target === modalBackdrop) closeModal(); });
+    document.addEventListener('keydown', (e)=> { if(e.key === 'Escape') closeModal(); });
+
+    /* =========================
+       LANGUAGE: init & change
+       ========================= */
+    function getSavedLang(){ return localStorage.getItem('phoneblog_lang') || 'en'; }
+    function saveLang(l){ localStorage.setItem('phoneblog_lang', l); }
+    const initialLang = getSavedLang();
+    langSelect.value = initialLang;
+    translateStatic(initialLang);
+    renderCards(initialLang);
+
+    langSelect.addEventListener('change', (e)=>{
+      const l = e.target.value;
+      saveLang(l);
+      translateStatic(l);
+      renderCards(l);
+      // if modal open, refresh content
+      const openId = modalBackdrop.getAttribute('data-open-id');
+      if(openId) fillModal(openId, l);
+    });
+
+    /* =========================
+       Q&A form behavior (no backend)
+       ========================= */
+    const qaForm = document.getElementById('qaForm');
+    const qaStatus = document.getElementById('qa_status');
+    qaForm.addEventListener('submit', (e)=>{
+      e.preventDefault();
+      const name = document.getElementById('qa_name').value.trim();
+      const channel = document.getElementById('qa_channel').value.trim();
+      const question = document.getElementById('qa_question').value.trim();
+      if(!name || !channel || !question){ qaStatus.textContent = 'Please fill all fields.'; return; }
+      const msg = `Question from ${name} (${channel}):\n\n${question}`;
+      qaStatus.innerHTML = '';
+      const info = document.createElement('div'); info.style.color = 'var(--muted-2)'; info.textContent = 'Prepared message — copy and paste to Telegram or Instagram DM:';
+      const pre = document.createElement('pre'); pre.style.whiteSpace='pre-wrap'; pre.style.background='rgba(255,255,255,0.02)'; pre.style.padding='.6rem'; pre.style.borderRadius='8px'; pre.style.marginTop='.5rem';
+      pre.textContent = msg;
+      const controls = document.createElement('div'); controls.style.marginTop='.5rem'; controls.style.display='flex'; controls.style.gap='.6rem';
+      const copyBtn = document.createElement('button'); copyBtn.className='btn btn-outline'; copyBtn.textContent='Copy message';
+      copyBtn.addEventListener('click', ()=> { navigator.clipboard.writeText(msg).then(()=> { qaStatus.textContent = 'Copied — paste into Telegram/Instagram.'; }); });
+      const openTg = document.createElement('a'); openTg.className='btn btn-primary'; openTg.href = document.getElementById('tgFooter').href || '#'; openTg.target='_blank'; openTg.rel='noopener'; openTg.textContent='Open Telegram';
+      controls.appendChild(copyBtn); controls.appendChild(openTg);
+      qaStatus.appendChild(info); qaStatus.appendChild(pre); qaStatus.appendChild(controls);
+      qaForm.reset();
+    });
+
+    /* =========================
+       DARK MODE toggle
+       ========================= */
+    function getSavedTheme(){ return localStorage.getItem('phoneblog_theme') || 'dark'; }
+    function saveTheme(t){ localStorage.setItem('phoneblog_theme', t); }
+    function applyTheme(t){
+      if(t === 'light'){
+        document.body.classList.add('light');
+        darkToggle.setAttribute('aria-pressed','true');
+        dmLabel.textContent = 'Light';
+      } else {
+        document.body.classList.remove('light');
+        darkToggle.setAttribute('aria-pressed','false');
+        dmLabel.textContent = 'Dark';
+      }
+    }
+    const savedTheme = getSavedTheme();
+    applyTheme(savedTheme);
+    darkToggle.addEventListener('click', ()=>{
+      const now = document.body.classList.contains('light') ? 'dark' : 'light';
+      applyTheme(now);
+      saveTheme(now);
+    });
+
+    /* =========================
+       Smooth anchors
+       ========================= */
+    document.querySelectorAll('a[href^="#"]').forEach(a=>{
+      a.addEventListener('click', function(e){
+        const href = this.getAttribute('href');
+        if(href.length > 1){
+          e.preventDefault();
+          const el = document.querySelector(href);
+          if(el) el.scrollIntoView({behavior:'smooth', block:'start'});
+        }
+      });
+    });
+
+    /* =========================
+       BACKGROUND: mobile optimization
+       If you want to use a separate mobile video, supply a mobile source and change logic below.
+       ========================= */
+    (function mobileBgOptim(){
+      function isMobile(){ return Math.max(window.innerWidth, document.documentElement.clientWidth) <= 700; }
+      const video = document.getElementById('bgVideo');
+      const posterEl = document.querySelector('.bg-poster');
+      // on small screens hide video (to save bandwidth) and show poster
+      function update(){
+        if(isMobile()){
+          // hide video element (some mobile browsers ignore display:none for video autoplay policies; this reduces bandwidth)
+          video.style.display = 'none';
+          posterEl.style.zIndex = -2; // poster already behind overlay
+          posterEl.style.display = 'block';
+        } else {
+          video.style.display = 'block';
+          posterEl.style.display = 'block';
+        }
+      }
+      update();
+      window.addEventListener('resize', ()=> { setTimeout(update, 160); });
+    })();
+
+    /* =========================
+       INITIALIZATION: set text, render cards and translations
+       ========================= */
+    (function init(){
+      translateStatic(initialLang);
+      renderCards(initialLang);
+      // set contact placeholders (edit links in HTML if you want)
+      document.getElementById('tgFooter').href = document.getElementById('tgFooter').href || '#';
+      document.getElementById('igFooter').href = document.getElementById('igFooter').href || '#';
+    })();
+
+    /* =========================
+       NOTE:
+       - To change background video: replace <source> URL inside the <video> tag above.
+       - To use local media, put files in media/ and change the src to 'media/bg-desktop.mp4' and poster to 'media/bg-poster.jpg'.
+       - To change contact links, edit #contactLinks anchors in the footer.
+       - All textual content is inserted using textContent (no raw HTML) so "code view" won't appear on mobile.
+       ========================= */
+  </script>
+</body>
+</html>
